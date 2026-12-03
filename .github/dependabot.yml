@@ -18,15 +18,6 @@ updates:
   groups:
     github-actions:
       patterns: ["*"]
-- package-ecosystem: "devcontainers"
-  directory: /
-  schedule:
-    interval: monthly
-  cooldown:
-    default-days: 7
-  groups:
-    devcontainers:
-      patterns: ["*"]
 - package-ecosystem: docker
   directory: /
   schedule:
