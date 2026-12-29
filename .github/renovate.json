@@ -1,0 +1,52 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:best-practices",
+    ":semanticCommits",
+    ":prHourlyLimitNone"
+  ],
+  "ignorePresets": ["security:minimumReleaseAgeNpm"],
+  "timezone": "Asia/Tokyo",
+  "schedule": ["* * 1 * *"],
+  "minimumReleaseAge": "7 days",
+  "labels": ["dependencies"],
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": ["* * 1 * *"],
+    "minimumReleaseAge": null
+  },
+  "packageRules": [
+    {
+      "description": "One pull request a month for the actions, digests and version comments alike.",
+      "matchManagers": ["github-actions"],
+      "groupName": "github-actions"
+    },
+    {
+      "description": "One pull request a month for the tools mise.toml pins.",
+      "matchManagers": ["mise"],
+      "groupName": "mise tools"
+    },
+    {
+      "description": "One pull request a month for the dependencies in pyproject.toml. A release past an upper bound moves the bound and keeps the lower one, as Dependabot did.",
+      "matchManagers": ["pep621"],
+      "rangeStrategy": "widen",
+      "groupName": "python packages"
+    },
+    {
+      "description": "One pull request a month for the images the Dockerfile builds on.",
+      "matchManagers": ["dockerfile"],
+      "groupName": "docker images"
+    },
+    {
+      "description": "ghcr.io, quay.io, gcr.io and mcr.microsoft.com give no release date, which minimumReleaseAge waits on: their images would never come up, so they go ahead as soon as they are out, as with Dependabot.",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": [
+        "ghcr.io/**",
+        "quay.io/**",
+        "gcr.io/**",
+        "mcr.microsoft.com/**"
+      ],
+      "minimumReleaseAge": null
+    }
+  ]
+}

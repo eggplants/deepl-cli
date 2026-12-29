@@ -21,7 +21,13 @@ mise run pytest
 mise run ty
 mise run ruff
 mise run pymarkdown
+mise run renovate-validate
+mise run renovate-dry-run
 ```
+
+Renovate (`.github/renovate.json`) raises the action and image digests, the tools in
+`mise.toml` and `uv.lock` once a month. The tool versions in `mise.toml` are exact for its
+sake: it leaves a tool set to `latest` alone.
 
 ## Architecture
 
