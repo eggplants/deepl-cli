@@ -59,6 +59,11 @@ sake: it leaves a tool set to `latest` alone.
 - DeepL **streams** the output, so `deepl.py` polls until the text stops
   changing and the `[...]` pending marker is gone, and checks the `lang`
   attributes to confirm the requested pair was actually applied
+- The output text and the target `lang` are both read from
+  `[data-testid=translator-target-input]`. A bare target that comes in regional
+  variants is reported as its default one (`de` → `de-DE`, `fr` → `fr-FR`), so a
+  bare code is satisfied by any variant of it, while a variant that was named
+  (`de-CH`) has to match exactly
 - `auto` source detection works, but **not** by naming `auto` in the fragment:
   DeepL drops a fragment it cannot parse as a whole, target language included.
   `deepl.py` pins a stand-in source language instead

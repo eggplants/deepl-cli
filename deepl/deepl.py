@@ -27,10 +27,12 @@ TRANSLATOR_URL = "https://www.deepl.com/en/translator"
 _AUTO_PLACEHOLDER_LANGS = ("en", "de")
 
 # DeepL renders the translator as a client-side app; these are the stable hooks it exposes.
+# The target one carries both the `lang` attribute and the translation, so the output is
+# read from it too rather than through a second selector: the `aria-labelledby` value
+# that used to pick out the output widget was renamed, which left nothing to read.
 _SOURCE_INPUT = "[data-testid=translator-source-input]"
 _TARGET_INPUT = "[data-testid=translator-target-input]"
 _SOURCE_TEXTBOX = f"{_SOURCE_INPUT} div[role=textbox]"
-_TARGET_OUTPUT = "d-textarea[aria-labelledby=translation-target-heading]"
 # The editor inside the output widget, which holds the text even when the widget's own
 # `value` accessor is unavailable.
 _TARGET_EDITOR = "[contenteditable], div[role=textbox]"
@@ -100,13 +102,12 @@ _READ_STATE_JS = f"""
     () => {{
         const source = document.querySelector("{_SOURCE_INPUT}");
         const target = document.querySelector("{_TARGET_INPUT}");
-        const output = document.querySelector("{_TARGET_OUTPUT}");
-        let text = output && typeof output.value === "string" ? output.value : null;
-        if (output && !(text && text.trim())) {{
+        let text = target && typeof target.value === "string" ? target.value : null;
+        if (target && !(text && text.trim())) {{
             // The widget stops answering for its value once the connection check
             // covers the page, but the translation is still in the editor below it.
             // An empty editor reads as a bare line break, which is not a translation.
-            const editor = output.querySelector("{_TARGET_EDITOR}");
+            const editor = target.querySelector("{_TARGET_EDITOR}");
             const fallback = editor ? editor.innerText.trim() : "";
             if (fallback) {{
                 text = fallback;
@@ -637,8 +638,26 @@ class DeepLCLI:
 
     @staticmethod
     def __lang_applied(actual: str | None, expected: str) -> bool:
-        """Check whether DeepL selected the expected language (it reports e.g. `en-US`)."""
-        return actual is not None and actual.lower() == expected.lower()
+        """Check whether DeepL selected the expected language.
+
+        A language that comes in regional variants is reported as one of them even
+        when it was asked for without: `de` comes back as `de-DE`. Asking for the bare
+        language leaves the choice of variant to DeepL, so any of them satisfies it,
+        whereas a variant that was named (`de-CH`) has to be the one selected.
+
+        Args:
+            actual (str | None): The language DeepL reports.
+            expected (str): The language that was asked for.
+
+        Returns:
+            bool: Whether DeepL is using the language that was asked for.
+        """
+        if actual is None:
+            return False
+
+        actual, expected = actual.lower(), expected.lower()
+
+        return actual == expected or ("-" not in expected and actual.split("-")[0] == expected)
 
     def __describe_timeout(self, state: _PageState) -> str:
         """Explain why waiting for the translation timed out."""
