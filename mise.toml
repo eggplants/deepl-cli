@@ -1,6 +1,4 @@
 [tools]
-"aqua:azu/dockerfile-pin" = "1.7.0"
-pinact = "5.0.2"
 python = "3.15.3"
 usage = "7.7.0"
 uv = "0.14.0"
